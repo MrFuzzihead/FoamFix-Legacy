@@ -37,6 +37,10 @@ public class MappingRegistry {
     private static boolean hasInit = false;
     private static boolean isObf;
 
+    public static boolean isObf() {
+        return isObf;
+    }
+
     public static void init(boolean isObf) {
         if (!hasInit) {
             MappingRegistry.isObf = isObf;

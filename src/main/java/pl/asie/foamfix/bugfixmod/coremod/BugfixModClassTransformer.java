@@ -291,7 +291,11 @@ public class BugfixModClassTransformer implements IClassTransformer {
 
     public boolean applyEarsPatch() {
         if (applyEarsPatch == null) {
-            if (settings.mc18SkinSupport) {
+            if (!MappingRegistry.isObf()) {
+                // The Ears agent patches SRG-named methods, so it only works
+                // in obfuscated (production) environments.
+                applyEarsPatch = false;
+            } else if (settings.mc18SkinSupport) {
                 try {
                     Class c = Class.forName("com.unascribed.ears.Ears");
                     applyEarsPatch = false;
@@ -328,6 +332,9 @@ public class BugfixModClassTransformer implements IClassTransformer {
             }
 
             if (applyEarsPatch == null) {
+                if (!MappingRegistry.isObf()) {
+                    return bytes;
+                }
                 byte[] earsBytes = EarsAgent.transform(transformedName, bytes);
                 if (earsBytes != bytes) {
                     if (applyEarsPatch()) {
