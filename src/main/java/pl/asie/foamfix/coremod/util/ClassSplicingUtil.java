@@ -1,17 +1,14 @@
 /*
  * Copyright (c) 2015 Vincent Lee
  * Copyright (c) 2020, 2021 Adrian "asie" Siekierka
- *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- *
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -23,22 +20,30 @@
 
 package pl.asie.foamfix.coremod.util;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
-import net.minecraft.launchwrapper.LaunchClassLoader;
-import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.commons.Remapper;
-import org.objectweb.asm.commons.RemappingClassAdapter;
-import org.objectweb.asm.tree.*;
-import pl.asie.foamfix.bugfixmod.coremod.BugfixModClassTransformer;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Set;
 
+import net.minecraft.launchwrapper.LaunchClassLoader;
+
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.commons.Remapper;
+import org.objectweb.asm.commons.RemappingClassAdapter;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
+
+import pl.asie.foamfix.bugfixmod.coremod.BugfixModClassTransformer;
+
 public final class ClassSplicingUtil {
+
     private ClassSplicingUtil() {
 
     }
@@ -48,11 +53,14 @@ public final class ClassSplicingUtil {
         if (loader instanceof LaunchClassLoader) {
             return ((LaunchClassLoader) loader).getClassBytes(className);
         } else {
-            throw new RuntimeException("Incompatible class loader for FoamFixTransformer.getClassBytes: " + loader.getClass().getName());
+            throw new RuntimeException(
+                "Incompatible class loader for FoamFixTransformer.getClassBytes: " + loader.getClass()
+                    .getName());
         }
     }
 
-    public static boolean spliceClasses(final ClassNode data, final String className, final boolean addMethods, final String... methods) {
+    public static boolean spliceClasses(final ClassNode data, final String className, final boolean addMethods,
+        final String... methods) {
         try {
             final byte[] dataSplice = getClassBytes(className);
             return spliceClasses(data, dataSplice, className, addMethods, methods);
@@ -61,7 +69,8 @@ public final class ClassSplicingUtil {
         }
     }
 
-    public static boolean spliceClasses(final ClassNode nodeData, final byte[] dataSplice, final String className, final boolean addMethods, final String... methods) {
+    public static boolean spliceClasses(final ClassNode nodeData, final byte[] dataSplice, final String className,
+        final boolean addMethods, final String... methods) {
         // BugfixModClassTransformer.instance.logger.info("Splicing from " + className + " to " + targetClassName)
         if (dataSplice == null) {
             throw new RuntimeException("Class " + className + " not found! This is a FoamFix bug!");
@@ -76,6 +85,7 @@ public final class ClassSplicingUtil {
         final String targetClassName2 = nodeData.name;
         final String targetClassName = targetClassName2.replace('/', '.');
         final Remapper remapper = new Remapper() {
+
             public String map(final String name) {
                 return className2.equals(name) ? targetClassName2 : name;
             }
@@ -96,17 +106,16 @@ public final class ClassSplicingUtil {
                 boolean added = false;
 
                 for (int j = 0; j < nodeData.methods.size(); j++) {
-                    if (nodeData.methods.get(j).name.equals(mn.name)
-                            && nodeData.methods.get(j).desc.equals(mn.desc)) {
+                    if (nodeData.methods.get(j).name.equals(mn.name) && nodeData.methods.get(j).desc.equals(mn.desc)) {
                         MethodNode oldMn = nodeData.methods.get(j);
-                        BugfixModClassTransformer.instance.logger.info("Spliced in METHOD: " + targetClassName + "." + mn.name);
+                        BugfixModClassTransformer.instance.logger
+                            .info("Spliced in METHOD: " + targetClassName + "." + mn.name);
                         nodeData.methods.set(j, mn);
                         if (nodeData.superName != null && nodeData.name.equals(nodeSplice.superName)) {
                             ListIterator<AbstractInsnNode> nodeListIterator = mn.instructions.iterator();
                             while (nodeListIterator.hasNext()) {
                                 AbstractInsnNode node = nodeListIterator.next();
-                                if (node instanceof MethodInsnNode
-                                        && node.getOpcode() == Opcodes.INVOKESPECIAL) {
+                                if (node instanceof MethodInsnNode && node.getOpcode() == Opcodes.INVOKESPECIAL) {
                                     MethodInsnNode methodNode = (MethodInsnNode) node;
                                     if (targetClassName2.equals(methodNode.owner)) {
                                         methodNode.owner = nodeData.superName;
@@ -137,9 +146,9 @@ public final class ClassSplicingUtil {
                 boolean added = false;
 
                 for (int j = 0; j < nodeData.fields.size(); j++) {
-                    if (nodeData.fields.get(j).name.equals(mn.name)
-                            && nodeData.fields.get(j).desc.equals(mn.desc)) {
-                        BugfixModClassTransformer.instance.logger.info("Spliced in FIELD: " + targetClassName + "." + mn.name);
+                    if (nodeData.fields.get(j).name.equals(mn.name) && nodeData.fields.get(j).desc.equals(mn.desc)) {
+                        BugfixModClassTransformer.instance.logger
+                            .info("Spliced in FIELD: " + targetClassName + "." + mn.name);
                         nodeData.fields.set(j, mn);
                         added = true;
                         break;
@@ -178,6 +187,7 @@ public final class ClassSplicingUtil {
         final String targetClassName2 = nodeData.name;
         final String targetClassName = targetClassName2.replace('/', '.');
         final Remapper remapper = new Remapper() {
+
             public String map(final String name) {
                 return className2.equals(name) ? targetClassName2 : name;
             }
