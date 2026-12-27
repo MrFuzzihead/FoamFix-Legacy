@@ -1,17 +1,14 @@
 /*
  * Copyright (c) 2015 Vincent Lee
  * Copyright (c) 2020, 2021 Adrian "asie" Siekierka
- *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- *
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -23,15 +20,17 @@
 
 package pl.asie.foamfix.bugfixmod.coremod;
 
-import com.google.common.collect.Maps;
-import pl.asie.foamfix.bugfixmod.BugfixModSettings;
-
 import java.util.Map;
+
+import com.google.common.collect.Maps;
+
+import pl.asie.foamfix.bugfixmod.BugfixModSettings;
 
 /**
  * Created by Vincent on 6/6/2014.
  */
 public class MappingRegistry {
+
     private static Map<String, String> fieldMap = Maps.newHashMap();
     private static Map<String, String> methodMap = Maps.newHashMap();
 
@@ -46,8 +45,7 @@ public class MappingRegistry {
 
                 if (settings.BoatDesyncFixEnabled) {
                     methodMap.put("EntityBoat.setPositionAndRotation2", "func_70056_a");
-                    methodMap.put("EntityBoat.setIsBoatEmpty", "func_70270_d")
-;
+                    methodMap.put("EntityBoat.setIsBoatEmpty", "func_70270_d");
                 }
 
                 if (settings.ChickenLureTweakEnabled) {
@@ -113,7 +111,8 @@ public class MappingRegistry {
         } else {
             String get = fieldMap.get(request);
             if (get == null) {
-                BugfixModClassTransformer.instance.logger.warn("MappingRegistry just returned null for field lookup: " + request);
+                BugfixModClassTransformer.instance.logger
+                    .warn("MappingRegistry just returned null for field lookup: " + request);
             }
             return get;
         }
@@ -126,7 +125,8 @@ public class MappingRegistry {
         } else {
             String get = methodMap.get(request);
             if (get == null) {
-                BugfixModClassTransformer.instance.logger.warn("MappingRegistry just returned null for method lookup: " + request);
+                BugfixModClassTransformer.instance.logger
+                    .warn("MappingRegistry just returned null for method lookup: " + request);
             }
             return get;
         }

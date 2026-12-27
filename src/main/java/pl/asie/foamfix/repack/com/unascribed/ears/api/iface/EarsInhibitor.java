@@ -5,9 +5,9 @@ import pl.asie.foamfix.repack.com.unascribed.ears.api.registry.EarsInhibitorRegi
 
 public interface EarsInhibitor {
 
-	/**
-	 * @see EarsInhibitorRegistry#register(String, EarsInhibitor)
-	 */
-	boolean shouldInhibit(EarsFeatureType type, Object peer);
-	
+    /**
+     * @see EarsInhibitorRegistry#register(String, EarsInhibitor)
+     */
+    boolean shouldInhibit(EarsFeatureType type, Object peer);
+
 }

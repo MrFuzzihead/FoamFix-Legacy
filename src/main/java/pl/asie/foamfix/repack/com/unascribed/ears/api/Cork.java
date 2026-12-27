@@ -5,9 +5,9 @@ package pl.asie.foamfix.repack.com.unascribed.ears.api;
  */
 public interface Cork {
 
-	/**
-	 * Remove the listener this Cork represents.
-	 */
-	void cork();
-	
+    /**
+     * Remove the listener this Cork represents.
+     */
+    void cork();
+
 }

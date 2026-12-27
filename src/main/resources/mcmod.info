@@ -1,21 +1,25 @@
 {
   "modListVersion": 2,
   "modList": [{
-    "modid": "foamfix",
-    "name": "FoamFix",
+    "modid": "${modId}",
+    "name": "${modName}",
     "description": "BugfixMod: updated, enhanced, rebranded.",
-    "version": "${mod_version}",
-    "mcversion": "${minecraft_version}",
-    "url": "https://github.com/asiekierka/FoamFix17",
-    "updateUrl": "",
-    "authorList": [ "williewillus", "asie" ],
-    "credits": "CuleGooner, Forge, Mojang, jonathan2520",
+    "version": "${modVersion}",
+    "mcversion": "${minecraftVersion}",
+    "url": "https://github.com/MrFuzzihead/FoamFix-Legacy",
+    "updateUrl": "https://github.com/MrFuzzihead/FoamFix-Legacy/releases/latest",
+    "authorList": [
+      "MrFuzzihead",
+      "williewillus",
+      "asie"
+    ],
+    "credits": "CuleGooner, Forge, Mojang, jonathan2520, williewillus, asie",
     "logoFile": "",
     "screenshots": [],
     "parent": "",
     "requiredMods": [],
     "dependencies": [],
     "dependants": [],
-    "useDependencyInformation": "true"
+    "useDependencyInformation": false
   }]
 }

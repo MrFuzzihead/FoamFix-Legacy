@@ -6,9 +6,9 @@ import pl.asie.foamfix.repack.com.unascribed.ears.api.registry.EarsStateOverride
 
 public interface EarsStateOverrider {
 
-	/**
-	 * @see EarsStateOverriderRegistry#register(String, EarsStateOverrider)
-	 */
-	OverrideResult isActive(EarsStateType state, Object peer);
-	
+    /**
+     * @see EarsStateOverriderRegistry#register(String, EarsStateOverrider)
+     */
+    OverrideResult isActive(EarsStateType state, Object peer);
+
 }

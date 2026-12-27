@@ -6,11 +6,11 @@ import pl.asie.foamfix.repack.com.unascribed.ears.common.agent.mini.MiniTransfor
 
 public class Patches {
 
-	public static void addTransformers(List<MiniTransformer> out) {
-		out.add(new ImageBufferDownloadTransformer());
-		out.add(new RenderPlayerTransformer());
-		out.add(new ThreadDownloadImageDataTransformer());
-		out.add(new GalacticraftRenderPlayerTransformer());
-	}
-	
+    public static void addTransformers(List<MiniTransformer> out) {
+        out.add(new ImageBufferDownloadTransformer());
+        out.add(new RenderPlayerTransformer());
+        out.add(new ThreadDownloadImageDataTransformer());
+        out.add(new GalacticraftRenderPlayerTransformer());
+    }
+
 }

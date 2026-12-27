@@ -31,31 +31,32 @@ import java.util.UUID;
  */
 public class UUIDSerializer {
 
-	/**
-	 * Converts a UUID to a String.
-	 *
-	 * @param value UUID to convert.
-	 * @return The resulting String.
-	 */
-	public static String fromUUID(UUID value) {
-		if(value == null) {
-			return "";
-		}
+    /**
+     * Converts a UUID to a String.
+     *
+     * @param value UUID to convert.
+     * @return The resulting String.
+     */
+    public static String fromUUID(UUID value) {
+        if (value == null) {
+            return "";
+        }
 
-		return value.toString().replace("-", "");
-	}
+        return value.toString()
+            .replace("-", "");
+    }
 
-	/**
-	 * Converts a String to a UUID.
-	 *
-	 * @param value String to convert.
-	 * @return The resulting UUID.
-	 */
-	public static UUID fromString(String value) {
-		if(value == null || value.equals("")) {
-			return null;
-		}
+    /**
+     * Converts a String to a UUID.
+     *
+     * @param value String to convert.
+     * @return The resulting UUID.
+     */
+    public static UUID fromString(String value) {
+        if (value == null || value.equals("")) {
+            return null;
+        }
 
-		return UUID.fromString(value.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5"));
-	}
+        return UUID.fromString(value.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5"));
+    }
 }

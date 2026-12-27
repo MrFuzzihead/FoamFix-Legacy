@@ -1,17 +1,14 @@
 /*
  * Copyright (c) 2015 Vincent Lee
  * Copyright (c) 2020, 2021 Adrian "asie" Siekierka
- *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- *
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -23,20 +20,22 @@
 
 package pl.asie.foamfix.bugfixmod.coremod.patchers;
 
+import java.util.Iterator;
+
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.MethodNode;
-import pl.asie.foamfix.bugfixmod.coremod.BugfixModClassTransformer;
 
-import java.util.Iterator;
+import pl.asie.foamfix.bugfixmod.coremod.BugfixModClassTransformer;
 
 /**
  * Created by Vincent on 6/6/2014.
  */
 public abstract class AbstractPatcher {
+
     public String patcherName;
     protected String targetClassName;
     protected String targetMethodName;
@@ -79,7 +78,8 @@ public abstract class AbstractPatcher {
 
     protected void patchClassNode(ClassNode classNode) {
         for (MethodNode method : classNode.methods) {
-            if ((targetMethodName == null || method.name.equals(targetMethodName)) && (targetMethodDesc == null || method.desc.equals(targetMethodDesc))) {
+            if ((targetMethodName == null || method.name.equals(targetMethodName))
+                && (targetMethodDesc == null || method.desc.equals(targetMethodDesc))) {
                 if (targetMethodName != null) {
                     printMessage("Found target method");
                 }
@@ -108,12 +108,14 @@ public abstract class AbstractPatcher {
         } else {
             ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
             classNode.accept(writer);
-            if (!targetClassName.isEmpty()) printMessage(successful ? "Applied transform!" : "Failed to apply transform!");
+            if (!targetClassName.isEmpty())
+                printMessage(successful ? "Applied transform!" : "Failed to apply transform!");
             return writer.toByteArray();
         }
     }
 
-    public abstract InsnList buildNewInsns(AbstractInsnNode currentInstruction, Iterator<AbstractInsnNode> instructionSet);
+    public abstract InsnList buildNewInsns(AbstractInsnNode currentInstruction,
+        Iterator<AbstractInsnNode> instructionSet);
 
     public String getPatcherName() {
         return patcherName;
