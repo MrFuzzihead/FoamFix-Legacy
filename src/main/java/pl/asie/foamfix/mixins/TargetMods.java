@@ -9,7 +9,8 @@ public enum TargetMods implements ITargetMod {
 
     GALACTICRAFT("micdoodle8.mods.galacticraft.core.asm.GCLoadingPlugin", "GalacticraftCore"),
     BIOMESOPLENTY("BiomesOPlenty"),
-    BIBLIOCRAFT("BiblioCraft");
+    BIBLIOCRAFT("BiblioCraft"),
+    HODGEPODGE("com.mitchej123.hodgepodge.core.HodgepodgeCore", "hodgepodge");
 
     private final TargetModBuilder builder;
 

@@ -28,10 +28,12 @@ public enum Mixins implements IMixins {
 
     ITEM_HOPPER_BOUNCE(new MixinBuilder("Item hopper bounce fix").setPhase(Phase.EARLY)
         .addCommonMixins("BlockHopperMixin")
+        .addExcludedMod(TargetMods.HODGEPODGE)
         .setApplyIf(() -> FoamFixConfig.getSettings().ItemHopperBounceFixEnabled)),
 
     ITEM_STAIR_BOUNCE(new MixinBuilder("Item stair bounce fix").setPhase(Phase.EARLY)
         .addCommonMixins("BlockStairsMixin")
+        .addExcludedMod(TargetMods.HODGEPODGE)
         .setApplyIf(() -> FoamFixConfig.getSettings().ItemStairBounceFixEnabled)),
 
     SNOWBALL(new MixinBuilder("Snowball knockback fix").setPhase(Phase.EARLY)
@@ -44,6 +46,7 @@ public enum Mixins implements IMixins {
 
     GHOSTBUSTER_GRASS_VANILLA(new MixinBuilder("GhostBuster vanilla grass fix").setPhase(Phase.EARLY)
         .addCommonMixins("BlockGrassMixin")
+        .addExcludedMod(TargetMods.HODGEPODGE)
         .setApplyIf(
             () -> {
                 return FoamFixConfig.getSettings().gbEnableFixes && FoamFixConfig.getSettings().gbFixGrassVanilla;
@@ -51,6 +54,7 @@ public enum Mixins implements IMixins {
 
     GHOSTBUSTER_FLUIDS_VANILLA(new MixinBuilder("GhostBuster vanilla fluid fixes").setPhase(Phase.EARLY)
         .addCommonMixins("BlockDynamicLiquidMixin", "BlockStaticLiquidMixin")
+        .addExcludedMod(TargetMods.HODGEPODGE)
         .setApplyIf(
             () -> {
                 return FoamFixConfig.getSettings().gbEnableFixes && FoamFixConfig.getSettings().gbFixFluidsVanilla;
@@ -58,6 +62,7 @@ public enum Mixins implements IMixins {
 
     GHOSTBUSTER_FLUIDS_MODDED(new MixinBuilder("GhostBuster modded fluid fixes").setPhase(Phase.EARLY)
         .addCommonMixins("BlockFluidClassicMixin", "BlockFluidFiniteMixin")
+        .addExcludedMod(TargetMods.HODGEPODGE)
         .setApplyIf(
             () -> {
                 return FoamFixConfig.getSettings().gbEnableFixes && FoamFixConfig.getSettings().gbFixFluidsModded;
@@ -65,6 +70,7 @@ public enum Mixins implements IMixins {
 
     GHOSTBUSTER_VINES(new MixinBuilder("GhostBuster vine fix").setPhase(Phase.EARLY)
         .addCommonMixins("BlockVineMixin")
+        .addExcludedMod(TargetMods.HODGEPODGE)
         .setApplyIf(
             () -> {
                 return FoamFixConfig.getSettings().gbEnableFixes && FoamFixConfig.getSettings().gbFixVinesVanilla;
@@ -72,6 +78,7 @@ public enum Mixins implements IMixins {
 
     GHOSTBUSTER_HOOK(new MixinBuilder("GhostBuster chunk provider hook").setPhase(Phase.EARLY)
         .addCommonMixins("ChunkProviderServerMixin")
+        .addExcludedMod(TargetMods.HODGEPODGE)
         .setApplyIf(() -> FoamFixConfig.getSettings().gbEnableDebugger)),
 
     JAR_DISCOVERER_LEAK(new MixinBuilder("JarDiscoverer stream leak fix").setPhase(Phase.EARLY)
@@ -92,6 +99,7 @@ public enum Mixins implements IMixins {
 
     LINUX_URL(new MixinBuilder("Linux URL open fix").setPhase(Phase.EARLY)
         .addClientMixins("GuiChatMixin")
+        .addExcludedMod(TargetMods.HODGEPODGE)
         .setApplyIf(() -> FoamFixConfig.getSettings().clOpenUrlLinux)),
 
     TOOL_DESYNC(new MixinBuilder("Client tool desync fix").setPhase(Phase.EARLY)
@@ -115,6 +123,7 @@ public enum Mixins implements IMixins {
 
     BIBLIO_RCE(new MixinBuilder("Bibliocraft file RCE fix").setPhase(Phase.LATE)
         .addRequiredMod(TargetMods.BIBLIOCRAFT)
+        .addExcludedMod(TargetMods.HODGEPODGE)
         .addCommonMixins("bibliocraft.FileUtilMixin")
         .setApplyIf(() -> FoamFixConfig.getSettings().bfBiblioRCEFixEnabled)),
 
