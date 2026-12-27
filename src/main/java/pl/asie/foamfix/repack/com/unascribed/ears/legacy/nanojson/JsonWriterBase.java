@@ -14,7 +14,6 @@ package pl.asie.foamfix.repack.com.unascribed.ears.legacy.nanojson;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.lang.reflect.Array;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.Map;
@@ -85,6 +84,32 @@ class JsonWriterBase<SELF extends JsonWriterBase<SELF>> implements JsonSink<SELF
         return (SELF) this;
     }
 
+    private static int arrayLength(Object array) {
+        if (array instanceof Object[]) return ((Object[]) array).length;
+        if (array instanceof boolean[]) return ((boolean[]) array).length;
+        if (array instanceof byte[]) return ((byte[]) array).length;
+        if (array instanceof char[]) return ((char[]) array).length;
+        if (array instanceof short[]) return ((short[]) array).length;
+        if (array instanceof int[]) return ((int[]) array).length;
+        if (array instanceof long[]) return ((long[]) array).length;
+        if (array instanceof float[]) return ((float[]) array).length;
+        if (array instanceof double[]) return ((double[]) array).length;
+        throw new JsonWriterException("Unsupported array type: " + array.getClass());
+    }
+
+    private static Object arrayElement(Object array, int index) {
+        if (array instanceof Object[]) return ((Object[]) array)[index];
+        if (array instanceof boolean[]) return ((boolean[]) array)[index];
+        if (array instanceof byte[]) return ((byte[]) array)[index];
+        if (array instanceof char[]) return ((char[]) array)[index];
+        if (array instanceof short[]) return ((short[]) array)[index];
+        if (array instanceof int[]) return ((int[]) array)[index];
+        if (array instanceof long[]) return ((long[]) array)[index];
+        if (array instanceof float[]) return ((float[]) array)[index];
+        if (array instanceof double[]) return ((double[]) array)[index];
+        throw new JsonWriterException("Unsupported array type: " + array.getClass());
+    }
+
     @Override
     public SELF array(Collection<?> c) {
         return array(null, c);
@@ -149,9 +174,9 @@ class JsonWriterBase<SELF extends JsonWriterBase<SELF>> implements JsonSink<SELF
         else if (o instanceof Map) return object((Map<?, ?>) o);
         else if (o.getClass()
             .isArray()) {
-                int length = Array.getLength(o);
+                int length = arrayLength(o);
                 array();
-                for (int i = 0; i < length; i++) value(Array.get(o, i));
+                for (int i = 0; i < length; i++) value(arrayElement(o, i));
                 return end();
             } else throw new JsonWriterException("Unable to handle type: " + o.getClass());
     }
@@ -166,9 +191,9 @@ class JsonWriterBase<SELF extends JsonWriterBase<SELF>> implements JsonSink<SELF
         else if (o instanceof Map) return object(key, (Map<?, ?>) o);
         else if (o.getClass()
             .isArray()) {
-                int length = Array.getLength(o);
+                int length = arrayLength(o);
                 array(key);
-                for (int i = 0; i < length; i++) value(Array.get(o, i));
+                for (int i = 0; i < length; i++) value(arrayElement(o, i));
                 return end();
             } else throw new JsonWriterException("Unable to handle type: " + o.getClass());
     }

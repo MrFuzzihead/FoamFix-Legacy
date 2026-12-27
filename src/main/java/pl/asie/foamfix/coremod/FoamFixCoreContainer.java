@@ -27,6 +27,10 @@ import cpw.mods.fml.common.DummyModContainer;
 import cpw.mods.fml.common.LoadController;
 import cpw.mods.fml.common.ModMetadata;
 
+/**
+ * Kept as the legacy FoamFixCore mod container so existing worlds do not report a missing mod now that the
+ * ASM coremod transformer is gone.
+ */
 public class FoamFixCoreContainer extends DummyModContainer {
 
     public FoamFixCoreContainer() {

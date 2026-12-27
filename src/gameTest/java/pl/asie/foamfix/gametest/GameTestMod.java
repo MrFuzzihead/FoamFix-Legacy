@@ -13,11 +13,10 @@ import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
+import pl.asie.foamfix.FoamFixConfig;
 import pl.asie.foamfix.FoamFixMod;
 import pl.asie.foamfix.ProxyCommon;
 import pl.asie.foamfix.Tags;
-import pl.asie.foamfix.bugfixmod.coremod.BugfixModClassTransformer;
-import pl.asie.foamfix.bugfixmod.coremod.MappingRegistry;
 
 /**
  * Test-only mod: a separate, non-shipped {@code @Mod} that asserts FoamFix works against the real game.
@@ -162,18 +161,15 @@ public class GameTestMod {
         checker.check(side + ": version is injected", Tags.VERSION != null && !Tags.VERSION.isEmpty());
         checker.check(side + ": proxy is a CommonProxy", FoamFixMod.proxy instanceof ProxyCommon);
 
-        BugfixModClassTransformer transformer = BugfixModClassTransformer.instance;
-        checker.check(side + ": class transformer is initialized", transformer != null);
-        checker.check(side + ": settings are loaded", transformer != null && transformer.settings != null);
+        checker.check(side + ": settings are loaded", FoamFixConfig.getSettings() != null);
         checker.check(
             side + ": config file exists",
-            transformer != null && transformer.settingsFile != null && transformer.settingsFile.isFile());
+            FoamFixConfig.getSettingsFile() != null && FoamFixConfig.getSettingsFile()
+                .isFile());
         checker.check(
             side + ": config file is non-empty",
-            transformer != null && transformer.settingsFile != null && transformer.settingsFile.length() > 0L);
-        checker.check(
-            side + ": mapping registry resolves method names",
-            MappingRegistry.getMethodNameFor("Block.updateTick") != null);
+            FoamFixConfig.getSettingsFile() != null && FoamFixConfig.getSettingsFile()
+                .length() > 0L);
     }
 
     /** Tiny assertion collector shared by the server and client suites. */

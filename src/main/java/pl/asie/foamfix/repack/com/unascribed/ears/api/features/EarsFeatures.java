@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import pl.asie.foamfix.repack.com.unascribed.ears.EarsFeaturesLookup;
 import pl.asie.foamfix.repack.com.unascribed.ears.api.Slice;
+import pl.asie.foamfix.repack.com.unascribed.ears.common.EarsFeaturesStorage;
 
 /**
  * Describes the state of every Ears feature for a player skin.
@@ -36,10 +37,8 @@ public class EarsFeatures {
         lookup = lookupTmp;
     }
 
-    private static Object getLookupImpl() throws Throwable {
-        return Class.forName("pl.asie.foamfix.repack.com.unascribed.ears.common.EarsFeaturesStorage")
-            .getField("INSTANCE")
-            .get(null);
+    private static Object getLookupImpl() {
+        return EarsFeaturesStorage.INSTANCE;
     }
 
     /**

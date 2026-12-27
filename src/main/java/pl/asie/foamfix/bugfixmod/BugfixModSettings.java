@@ -38,7 +38,6 @@ public class BugfixModSettings {
     public boolean bfSoundSystemUnpauseFixEnabled;
     public boolean bfEntityHeldItemNBTRenderFixEnabled;
     public boolean bfAlphaPassTessellatorCrashFixEnabled;
-    public boolean bfLog4JExploitFixEnabled;
     public boolean bfBiblioRCEFixEnabled;
 
     public boolean clOpenUrlLinux;

@@ -20,6 +20,8 @@
 
 package pl.asie.foamfix;
 
+import java.io.File;
+
 import net.minecraftforge.common.MinecraftForge;
 
 import org.apache.logging.log4j.Logger;
@@ -34,7 +36,7 @@ import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.event.FMLServerStoppedEvent;
 import cpw.mods.fml.relauncher.Side;
-import pl.asie.foamfix.bugfixmod.coremod.BugfixModClassTransformer;
+import pl.asie.foamfix.bugfixmod.BugfixModSettings;
 import pl.asie.foamfix.bugfixmod.mod.ArrowDingTweakEventHandler;
 import pl.asie.foamfix.bugfixmod.mod.ToolDesyncFixEventHandler;
 import pl.asie.foamfix.ghostbuster.CommandGhostBuster;
@@ -56,8 +58,10 @@ public class FoamFixMod {
     @Mod.EventHandler
     public void preinit(FMLPreInitializationEvent evt) {
         logger = evt.getModLog();
+        FoamFixConfig.load(new File(evt.getModConfigurationDirectory(), "foamfix.cfg"));
+        BugfixModSettings settings = FoamFixConfig.getSettings();
 
-        if (BugfixModClassTransformer.instance.settings.ArrowDingTweakEnabled) {
+        if (settings.ArrowDingTweakEnabled) {
             ArrowDingTweakEventHandler handler = new ArrowDingTweakEventHandler();
             FMLCommonHandler.instance()
                 .bus()
@@ -66,7 +70,7 @@ public class FoamFixMod {
         }
 
         if (evt.getSide() == Side.CLIENT) {
-            if (BugfixModClassTransformer.instance.settings.ToolDesyncFixEnabled) {
+            if (settings.ToolDesyncFixEnabled) {
                 ToolDesyncFixEventHandler handler = new ToolDesyncFixEventHandler();
                 if (handler.isValid()) {
                     FMLCommonHandler.instance()
@@ -78,20 +82,12 @@ public class FoamFixMod {
                 }
             }
 
-            if (BugfixModClassTransformer.instance.applyEarsPatch()) {
-                try {
-                    Class c = Class.forName("pl.asie.foamfix.repack.com.unascribed.ears.Ears");
-                    Object o = c.newInstance();
-                    c.getMethod("onPreInit", FMLPreInitializationEvent.class)
-                        .invoke(o, evt);
-                } catch (Throwable t) {
-                    t.printStackTrace();
-                    // pass
-                }
+            if (EarsSupport.isActive()) {
+                new pl.asie.foamfix.repack.com.unascribed.ears.Ears().onPreInit(evt);
             }
         }
 
-        if (BugfixModClassTransformer.instance.settings.lwRemovePackageManifestMap) {
+        if (settings.lwRemovePackageManifestMap) {
             logger.info("Removing LaunchWrapper package manifest map...");
             LaunchWrapperRuntimeFix.removePackageManifestMap();
         }
@@ -99,7 +95,7 @@ public class FoamFixMod {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent evt) {
-        if (BugfixModClassTransformer.instance.settings.lwWeakenResourceCache) {
+        if (FoamFixConfig.getSettings().lwWeakenResourceCache) {
             logger.info("Weakening LaunchWrapper resource cache...");
             LaunchWrapperRuntimeFix.weakenResourceCache();
         }
@@ -112,7 +108,7 @@ public class FoamFixMod {
 
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
-        if (BugfixModClassTransformer.instance.settings.gbEnableDebugger) {
+        if (FoamFixConfig.getSettings().gbEnableDebugger) {
             event.registerServerCommand(new CommandGhostBuster());
         }
     }

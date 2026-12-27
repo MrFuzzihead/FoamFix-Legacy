@@ -32,8 +32,8 @@ import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.ChunkProviderServer;
 
+import pl.asie.foamfix.FoamFixConfig;
 import pl.asie.foamfix.FoamFixMod;
-import pl.asie.foamfix.bugfixmod.coremod.BugfixModClassTransformer;
 
 public class GhostBusterLogger {
 
@@ -68,12 +68,12 @@ public class GhostBusterLogger {
     }
 
     private static void log(String s, boolean header) {
-        if (BugfixModClassTransformer.instance.settings.gbDebuggerLogFile == null) {
+        if (FoamFixConfig.getSettings().gbDebuggerLogFile == null) {
             FoamFixMod.logger.info(s);
         } else {
             if (fos == null) {
                 try {
-                    fos = new FileOutputStream(BugfixModClassTransformer.instance.settings.gbDebuggerLogFile, true);
+                    fos = new FileOutputStream(FoamFixConfig.getSettings().gbDebuggerLogFile, true);
                     osw = new OutputStreamWriter(fos);
                     bwr = new BufferedWriter(osw);
 

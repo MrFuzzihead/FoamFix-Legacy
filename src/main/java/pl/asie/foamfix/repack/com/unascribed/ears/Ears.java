@@ -4,10 +4,6 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.io.ByteArrayInputStream;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -19,7 +15,6 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.ImageBufferDownload;
 import net.minecraft.client.renderer.ThreadDownloadImageData;
 import net.minecraft.client.renderer.entity.RenderPlayer;
-import net.minecraft.client.renderer.entity.RendererLivingEntity;
 import net.minecraft.client.renderer.texture.ITextureObject;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.client.event.RenderPlayerEvent;
@@ -31,7 +26,8 @@ import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Mod.EventHandler;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.relauncher.ReflectionHelper;
+import pl.asie.foamfix.mixins.early.ImageBufferDownloadAccessor;
+import pl.asie.foamfix.mixins.early.RendererLivingEntityAccessor;
 import pl.asie.foamfix.repack.com.unascribed.ears.api.features.EarsFeatures;
 import pl.asie.foamfix.repack.com.unascribed.ears.common.EarsCommon;
 import pl.asie.foamfix.repack.com.unascribed.ears.common.EarsFeaturesParser;
@@ -75,7 +71,7 @@ public class Ears {
         EarsLog.debug(EarsLog.Tag.PLATFORM, "Hacking 64x64 skin support into player model");
 
         ModelBiped model = new ModelBiped(0, 0, 64, 64);
-        ReflectionHelper.setPrivateValue(RendererLivingEntity.class, rp, model, "field_77045_g", "mainModel");
+        ((RendererLivingEntityAccessor) rp).foamfix$setMainModel(model);
         rp.modelBipedMain = model;
 
         model.textureHeight = 32;
@@ -210,124 +206,25 @@ public class Ears {
         layer.renderRightArm(rp, (AbstractClientPlayer) player);
     }
 
-    private static final MethodHandle setAreaOpaque;
-    private static final MethodHandle setAreaTransparent;
-    private static final MethodHandle gImageHeight;
-    private static final MethodHandle sImageHeight;
-    private static final MethodHandle gImageWidth;
-    private static final MethodHandle sImageWidth;
-    private static final MethodHandle sImageData;
-    static {
-        try {
-            Method saom = ReflectionHelper.findMethod(
-                ImageBufferDownload.class,
-                null,
-                new String[] { "func_78433_b", "setAreaOpaque" },
-                int.class,
-                int.class,
-                int.class,
-                int.class);
-            saom.setAccessible(true);
-            setAreaOpaque = MethodHandles.lookup()
-                .unreflect(saom);
-
-            Method satm = ReflectionHelper.findMethod(
-                ImageBufferDownload.class,
-                null,
-                new String[] { "func_78434_a", "setAreaTransparent" },
-                int.class,
-                int.class,
-                int.class,
-                int.class);
-            satm.setAccessible(true);
-            setAreaTransparent = MethodHandles.lookup()
-                .unreflect(satm);
-
-            Field ihf = ReflectionHelper.findField(ImageBufferDownload.class, "field_78437_c", "imageHeight");
-            ihf.setAccessible(true);
-            gImageHeight = MethodHandles.lookup()
-                .unreflectGetter(ihf);
-            sImageHeight = MethodHandles.lookup()
-                .unreflectSetter(ihf);
-
-            Field iwf = ReflectionHelper.findField(ImageBufferDownload.class, "field_78436_b", "imageWidth");
-            iwf.setAccessible(true);
-            gImageWidth = MethodHandles.lookup()
-                .unreflectGetter(iwf);
-            sImageWidth = MethodHandles.lookup()
-                .unreflectSetter(iwf);
-
-            Field idf = ReflectionHelper.findField(ImageBufferDownload.class, "field_78438_a", "imageData");
-            idf.setAccessible(true);
-            sImageData = MethodHandles.lookup()
-                .unreflectSetter(idf);
-        } catch (Throwable t) {
-            throw new Error(t);
-        }
-    }
-
-    private static int getImageWidth(ImageBufferDownload subject) {
-        try {
-            return (int) gImageWidth.invokeExact(subject);
-        } catch (Throwable e) {
-            if (e instanceof RuntimeException) throw (RuntimeException) e;
-            throw new RuntimeException(e);
-        }
-    }
-
-    private static int getImageHeight(ImageBufferDownload subject) {
-        try {
-            return (int) gImageHeight.invokeExact(subject);
-        } catch (Throwable e) {
-            if (e instanceof RuntimeException) throw (RuntimeException) e;
-            throw new RuntimeException(e);
-        }
-    }
-
     private static void setImageWidth(ImageBufferDownload subject, int i) {
-        try {
-            sImageWidth.invokeExact(subject, i);
-        } catch (Throwable e) {
-            if (e instanceof RuntimeException) throw (RuntimeException) e;
-            throw new RuntimeException(e);
-        }
+        ((ImageBufferDownloadAccessor) subject).foamfix$setImageWidth(i);
     }
 
     private static void setImageHeight(ImageBufferDownload subject, int i) {
-        try {
-            sImageHeight.invokeExact(subject, i);
-        } catch (Throwable e) {
-            if (e instanceof RuntimeException) throw (RuntimeException) e;
-            throw new RuntimeException(e);
-        }
+        ((ImageBufferDownloadAccessor) subject).foamfix$setImageHeight(i);
     }
 
     private static void setImageData(ImageBufferDownload subject, int[] data) {
-        try {
-            sImageData.invokeExact(subject, data);
-        } catch (Throwable e) {
-            if (e instanceof RuntimeException) throw (RuntimeException) e;
-            throw new RuntimeException(e);
-        }
+        ((ImageBufferDownloadAccessor) subject).foamfix$setImageData(data);
     }
 
     private static void setAreaOpaque(ImageBufferDownload subject, int x1, int y1, int x2, int y2) {
-        try {
-            EarsLog.debug(EarsLog.Tag.PLATFORM_INJECT, "stripAlpha({}, {}, {}, {}, {})", subject, x1, y1, x2, y2);
-            setAreaOpaque.invokeExact(subject, x1, y1, x2, y2);
-        } catch (Throwable e) {
-            if (e instanceof RuntimeException) throw (RuntimeException) e;
-            throw new RuntimeException(e);
-        }
+        EarsLog.debug(EarsLog.Tag.PLATFORM_INJECT, "stripAlpha({}, {}, {}, {}, {})", subject, x1, y1, x2, y2);
+        ((ImageBufferDownloadAccessor) subject).foamfix$setAreaOpaque(x1, y1, x2, y2);
     }
 
     private static void setAreaTransparent(ImageBufferDownload subject, int x1, int y1, int x2, int y2) {
-        try {
-            setAreaTransparent.invokeExact(subject, x1, y1, x2, y2);
-        } catch (Throwable e) {
-            if (e instanceof RuntimeException) throw (RuntimeException) e;
-            throw new RuntimeException(e);
-        }
+        ((ImageBufferDownloadAccessor) subject).foamfix$setAreaTransparent(x1, y1, x2, y2);
     }
 
 }

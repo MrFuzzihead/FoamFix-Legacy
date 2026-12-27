@@ -1,17 +1,29 @@
 package pl.asie.foamfix.gametest;
 
+import net.minecraft.block.BlockDynamicLiquid;
+import net.minecraft.block.BlockGrass;
+import net.minecraft.block.BlockHopper;
+import net.minecraft.block.BlockStairs;
+import net.minecraft.block.BlockStaticLiquid;
+import net.minecraft.block.BlockVine;
 import net.minecraft.command.ICommand;
+import net.minecraft.entity.passive.EntityChicken;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraft.world.gen.ChunkProviderServer;
+import net.minecraft.world.gen.structure.StructureVillagePieces;
+import net.minecraftforge.fluids.BlockFluidClassic;
+import net.minecraftforge.fluids.BlockFluidFinite;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.relauncher.Side;
+import pl.asie.foamfix.FoamFixConfig;
 import pl.asie.foamfix.FoamFixMod;
 import pl.asie.foamfix.ProxyCommon;
 import pl.asie.foamfix.bugfixmod.BugfixModSettings;
-import pl.asie.foamfix.bugfixmod.coremod.BugfixModClassTransformer;
 import pl.asie.foamfix.ghostbuster.CommandGhostBuster;
 
 /**
@@ -63,9 +75,88 @@ public final class ServerGameTests {
             check("biome at origin resolves", biome != null, totals);
         }
 
-        BugfixModClassTransformer transformer = BugfixModClassTransformer.instance;
-        BugfixModSettings settings = transformer == null ? null : transformer.settings;
-        check("class transformer settings are reachable", settings != null, totals);
+        BugfixModSettings settings = FoamFixConfig.getSettings();
+        check("config settings are reachable", settings != null, totals);
+        if (settings != null) {
+            checkMixinState(
+                "Snowball",
+                EntityPlayer.class,
+                "foamfix$skipZeroDamageReturn",
+                settings.SnowballFixEnabled,
+                totals);
+            checkMixinState(
+                "ChickenLure",
+                EntityChicken.class,
+                "foamfix$addLureTasks",
+                settings.ChickenLureTweakEnabled,
+                totals);
+            checkMixinState(
+                "ItemHopperBounce",
+                BlockHopper.class,
+                "foamfix$skipFullBoundsReset",
+                settings.ItemHopperBounceFixEnabled,
+                totals);
+            checkMixinState(
+                "ItemStairBounce",
+                BlockStairs.class,
+                "foamfix$skipFullBoundsReset",
+                settings.ItemStairBounceFixEnabled,
+                totals);
+            checkMixinState(
+                "VillageAnvil",
+                StructureVillagePieces.House2.class,
+                "foamfix$replaceDoubleSlab",
+                settings.VillageAnvilTweakEnabled,
+                totals);
+            checkMixinState(
+                "GhostBusterGrass",
+                BlockGrass.class,
+                "foamfix$skipUnloadedUpdate",
+                settings.gbEnableFixes && settings.gbFixGrassVanilla,
+                totals);
+            checkMixinState(
+                "GhostBusterDynamicLiquid",
+                BlockDynamicLiquid.class,
+                "foamfix$skipUnloadedUpdate",
+                settings.gbEnableFixes && settings.gbFixFluidsVanilla,
+                totals);
+            checkMixinState(
+                "GhostBusterStaticLiquid",
+                BlockStaticLiquid.class,
+                "foamfix$safeGetBlock",
+                settings.gbEnableFixes && settings.gbFixFluidsVanilla,
+                totals);
+            checkMixinState(
+                "GhostBusterFluidClassic",
+                BlockFluidClassic.class,
+                "foamfix$skipUnloadedUpdate",
+                settings.gbEnableFixes && settings.gbFixFluidsModded,
+                totals);
+            checkMixinState(
+                "GhostBusterFluidFinite",
+                BlockFluidFinite.class,
+                "foamfix$skipUnloadedUpdate",
+                settings.gbEnableFixes && settings.gbFixFluidsModded,
+                totals);
+            checkMixinState(
+                "GhostBusterVine",
+                BlockVine.class,
+                "foamfix$skipUnloadedUpdate",
+                settings.gbEnableFixes && settings.gbFixVinesVanilla,
+                totals);
+            checkMixinState(
+                "GhostBusterHook",
+                ChunkProviderServer.class,
+                "foamfix$logGhostChunk",
+                settings.gbEnableDebugger,
+                totals);
+            checkMixinState(
+                "JarDiscovererLeak",
+                cpw.mods.fml.common.discovery.JarDiscoverer.class,
+                "foamfix$autoClose",
+                settings.bfJarDiscovererMemoryLeakFixEnabled,
+                totals);
+        }
         if (settings != null && server.getCommandManager() != null) {
             ICommand ghostbuster = server.getCommandManager()
                 .getCommands()
@@ -81,6 +172,22 @@ public final class ServerGameTests {
         }
 
         return totals;
+    }
+
+    private static void checkMixinState(String name, Class<?> target, String handlerName, boolean expected,
+        int[] totals) {
+        boolean present = false;
+        for (java.lang.reflect.Method method : target.getDeclaredMethods()) {
+            if (method.getName()
+                .contains(handlerName)) {
+                present = true;
+                break;
+            }
+        }
+        check(
+            name + " mixin handler " + (expected ? "is applied" : "is absent when disabled"),
+            present == expected,
+            totals);
     }
 
     private static void check(String description, boolean condition, int[] totals) {
