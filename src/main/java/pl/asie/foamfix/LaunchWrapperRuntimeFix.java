@@ -33,6 +33,11 @@ import com.google.common.cache.CacheBuilder;
 
 import cpw.mods.fml.relauncher.ReflectionHelper;
 
+/**
+ * Runtime memory tweaks for LaunchWrapper itself. LaunchClassLoader is loaded by the bootstrap application
+ * classloader before MixinBooter starts and is excluded from LaunchClassLoader's own transformer chain, so a
+ * mixin cannot target it. These two reflective field swaps are the only remaining reflection in production code.
+ */
 @SuppressWarnings({ "rawtypes", "unchecked" })
 public final class LaunchWrapperRuntimeFix {
 

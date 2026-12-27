@@ -81,22 +81,6 @@ public class EarsFeaturesWriterV1 {
         }
     }
 
-    // public static void main(String[] args) throws Exception {
-    // BufferedImage img = ImageIO.read(new File("binary-test-in.png"));
-    // AWTEarsImage eimg = new AWTEarsImage(img);
-    // EarsFeatures feat = EarsFeatures.detect(eimg, Alfalfa.read(eimg));
-    // write(feat, eimg);
-    // System.out.println("in: "+feat);
-    // ImageIO.write(img, "PNG", new File("binary-test-out.png"));
-    // EarsFeatures feat2 = EarsFeatures.detect(eimg, Alfalfa.read(eimg));
-    // System.out.println("out: "+feat2);
-    // for (Field f : EarsFeatures.class.getDeclaredFields()) {
-    // if (Modifier.isStatic(f.getModifiers())) continue;
-    // f.setAccessible(true);
-    // System.out.println(f.getName()+": "+f.get(feat)+" -> "+f.get(feat2));
-    // }
-    // }
-
     private static int readEOF0(InputStream in) throws IOException {
         int i = in.read();
         if (i == -1) return 0;

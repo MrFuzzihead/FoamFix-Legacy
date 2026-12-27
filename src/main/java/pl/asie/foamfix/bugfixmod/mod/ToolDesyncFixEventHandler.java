@@ -20,38 +20,28 @@
 
 package pl.asie.foamfix.bugfixmod.mod;
 
-import java.lang.reflect.Method;
-
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.PlayerControllerMP;
 import net.minecraftforge.event.world.BlockEvent;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.relauncher.ReflectionHelper;
-import pl.asie.foamfix.bugfixmod.coremod.BugfixModClassTransformer;
+import pl.asie.foamfix.FoamFixMod;
+import pl.asie.foamfix.mixins.early.PlayerControllerMPAccessor;
 
 public class ToolDesyncFixEventHandler {
 
-    private final Method syncItemMth;
-
-    public ToolDesyncFixEventHandler() {
-        syncItemMth = ReflectionHelper
-            .findMethod(PlayerControllerMP.class, null, new String[] { "syncCurrentPlayItem", "func_78750_j" });
-        if (syncItemMth != null) {
-            syncItemMth.setAccessible(true);
-        }
-    }
-
     public boolean isValid() {
-        return syncItemMth != null;
+        return true;
     }
 
     @SubscribeEvent
     public void blockBreak(BlockEvent.BreakEvent evt) {
         try {
-            syncItemMth.invoke(Minecraft.getMinecraft().playerController);
+            Minecraft minecraft = Minecraft.getMinecraft();
+            if (minecraft != null && minecraft.playerController instanceof PlayerControllerMPAccessor) {
+                ((PlayerControllerMPAccessor) minecraft.playerController).foamfix$syncCurrentPlayItem();
+            }
         } catch (Exception ex) {
-            BugfixModClassTransformer.instance.logger.warn("ToolDesyncFix failed to resync");
+            FoamFixMod.logger.warn("ToolDesyncFix failed to resync");
         }
     }
 }
